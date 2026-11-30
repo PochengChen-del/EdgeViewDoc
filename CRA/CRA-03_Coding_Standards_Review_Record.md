@@ -62,7 +62,7 @@
 | CWE-259 | Hardcoded Password | 同上 | Fixed（R-018/R-028） |
 | CWE-916 | Weak Password Hash | 加鹽、慢雜湊（Argon2id/bcrypt） | Fixed（R-004；Argon2id + 每帳號鹽 + pepper，舊雜湊登入即升級） |
 | CWE-327 | Broken/Risky Crypto | 停用弱演算法、TLS 1.2+ | 部分符合 |
-| CWE-295 | Improper Cert Validation | 不全域停用、信任清單 | 全域已修（R-002）、個別 client Open（R-002-R/R-027） |
+| CWE-295 | Improper Cert Validation | 不全域停用、信任清單 | 全域已修（R-002）、OPC UA 已修（R-027）；個別 client Open（R-002-R） |
 | CWE-330 | Insufficient Randomness | CSPRNG、足夠熵 | 符合（MID-EV-008、018） |
 | CWE-311 | Missing Encryption | 敏感傳輸加密（TLS） | 部分符合（明文協定除外） |
 | CWE-319 | Cleartext Transmission | 停用 HTTP 或導向 HTTPS | 待部署配合（8880） |
@@ -108,7 +108,7 @@ flowchart LR
 | CSR-2026-01 | 2026-11 | Metadata／Runtime／xnginx | 認證、Session、CSRF、TLS | 人工 + SDS 追溯 | F-001、F-002、F-003、F-007、F-008 | 有條件通過 |
 | CSR-2026-02 | 2026-11 | Runtime WebSocket | topic/action、登入、訂閱 | 人工 + SDS 追溯 | F-004、F-006、F-009 | 通過（F-004、F-006、F-009 已修） |
 | CSR-2026-03 | 2026-11 | Runtime 設定／輪詢 | 輪詢間隔、資源上限 | 人工 + SDS 追溯 | F-005 | 通過（已修） |
-| CSR-2026-04 | 2026-11 | OPC UA Data Agent | CORS、憑證、時間戳 | 人工 + SDS 追溯 | F-018、F-019、F-020 | 有條件通過（F-018、F-019 已修；F-020 Open） |
+| CSR-2026-04 | 2026-11 | OPC UA Data Agent | CORS、憑證、時間戳 | 人工 + SDS 追溯 | F-018、F-019、F-020 | 有條件通過（F-018、F-019、F-020 已修） |
 | CSR-2026-05 | 2026-11 | Metadata Web/HTTP | 端點、輸入、授權、日誌 | 人工 + 清單 | F-010、F-011、F-012、F-015、F-016、F-017、F-022、F-023 | 有條件通過 |
 | CSR-2026-06 | 2026-11 | Client（C++/QML/JS） | 記憶體安全、腳本、QML | 人工 + 清單 | F-024 | 有條件通過（接受） |
 | CSR-2026-07 | 2026-11 | DB／設定／Secrets | 連線字串、金鑰 | 人工 + 設定檢查 | F-014、F-025 | 有條件通過 |
@@ -138,7 +138,7 @@ flowchart LR
 | F-017 | CWE-863 | Metadata 各 controller | 權限檢查分散、無統一 middleware | Medium | 集中式授權 middleware + 測試 | Open | R-024 |
 | F-018 | CWE-294／CWE-345 | OPC UA Data Agent | `PacketTimestampMiddleware` 短路 | High | 已移除短路、非 GET 強制毫秒時間戳、內部呼叫補值、新增單元測試 | Fixed | R-025 |
 | F-019 | CWE-942 | OPC UA Data Agent | `SetIsOriginAllowed(_=>true).AllowCredentials()` | High | `CorsOriginPolicy` Origin 白名單（設定清單＋私有網段），僅白名單帶 Credentials | Fixed | R-026 |
-| F-020 | CWE-295 | OPC UA Data Agent | `AutoAcceptUntrustedCertificates=true`、允許 SHA1 | High | 信任清單、拒絕 SHA1 | Open | R-027 |
+| F-020 | CWE-295 | OPC UA Data Agent | `AutoAcceptUntrustedCertificates=true`、允許 SHA1 | High | 已修：`AutoAcceptUntrustedCertificates=false`；專案信任清單（`opcua_servertrust`）＋TrustAll 開關；SHA1 預設拒絕（`opcua_trustsettings.rejectsha1signedcertificates`）；未信任憑證記錄至 `opcua_untrustedserver`；信任變更即時失效快取；測試 `OpcUaServerTrustPolicyTests` | Fixed | R-027 |
 | F-021 | CWE-1188 | OPC UA Alarm／部署 | 預設埠已統一為 28889 | Medium | 統一預設與文件 | Closed | R-029 |
 | F-022 | CWE-22 | Web API 檔案讀取 | 路徑穿越風險 | High | 正規化 + 根目錄限制（待驗證） | 待盤點 | RID-EV-019 |
 | F-023 | CWE-79 | Web／QML 輸出 | XSS／輸出編碼 | High | 依語境編碼、CSP（待盤點） | 待盤點 | RID-EV-017 |
@@ -149,13 +149,14 @@ flowchart LR
 
 | 狀態 | 數量 |
 |------|------|
-| Fixed | 7（F-001~F-006、F-009） |
-| Open | 12 |
-| Mitigating | 1 |
-| 待盤點／待驗證 | 3 |
-| 接受 | 1 |
+| Fixed | 14（F-001、F-003~F-009、F-014~F-016、F-018~F-020） |
+| Closed | 1（F-021） |
+| Open | 6（F-002（R-002-R）、F-010、F-011、F-013、F-017、F-025） |
+| Mitigating | 1（F-012） |
+| 待盤點／待驗證 | 2（F-022、F-023） |
+| 接受 | 1（F-024） |
 
-> 註：F-001~F-006、F-009 對應 `SDS/13 §1` 已修項目，仍需 CP-4 回歸測試報告。
+> 註：Fixed 項目對應 `SDS/13` 已修紀錄，仍需 CP-4 回歸測試報告；F-002 僅全域修復，個別 client 仍列 R-002-R。
 
 ## 8. 語言別符合性檢查表
 
@@ -185,7 +186,7 @@ flowchart LR
 | 檢查項 | 狀態 | 備註 |
 |--------|------|------|
 | Nullable／analyzers | 待補 | 建置報告待附 |
-| 憑證驗證 | 不符 | F-020 |
+| 憑證驗證 | 符合 | F-020 Fixed（信任清單、TrustAll 開關、SHA1 預設拒絕） |
 | CORS 白名單 | 符合 | F-019 Fixed |
 | 無預設帳密 | 不符 | F-014 |
 | 時間戳中介層 | 符合 | F-018 Fixed |

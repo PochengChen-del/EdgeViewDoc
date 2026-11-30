@@ -50,8 +50,8 @@
 | CR 1.07 | Strength of password-based authentication | SL1 | 部分符合 | 密碼已改 Argon2id（隨機鹽 + pepper，R-004）；仍無強度/到期/歷史政策；HTTPS 保護傳輸。（SRS：[NFR-SEC-003、NFR-SEC-004](../SRS/05_Nonfunctional_Requirements.md)；SDS：[SDS-08 §6.1](../SDS/08_Security_Design.md)、[SDS-11 R-004](../SDS/11_Design_Decisions_and_Risks.md)） |
 | CR 1.07 RE(1) | Password generation and lifetime restrictions for human users | SL3 | 不符合 | 無產生規則/到期/歷史限制。 |
 | CR 1.07 RE(2) | Password lifetime restrictions for all users | SL4 | 不符合 | 未強制所有帳號生命週期。 |
-| CR 1.08 | Public key infrastructure certificates | SL2 | 符合 | HTTPS/xnginx 憑證、OPC UA PFX、Certificate/create；支援憑證匯入/下載。（SRS：[FR-OPC-005、FR-OPC-021](../SRS/07_OPCUA_Subsystem.md)、[NFR-SEC-004](../SRS/05_Nonfunctional_Requirements.md)；SDS：[SDS-08 §6.2、§7](../SDS/08_Security_Design.md)、[SDS-14 §4.5](../SDS/14_OPCUA_Subsystem_Design.md)） |
-| CR 1.09 | Strength of public key-based authentication | SL2 | 符合 | TLS 1.2/1.3、OPC UA SecurityPolicy；憑證金鑰強度依設定。（SRS：[NFR-SEC-004、NFR-OPC-008](../SRS/05_Nonfunctional_Requirements.md)；SDS：[SDS-08 §7](../SDS/08_Security_Design.md)、[SDS-14 §4.5](../SDS/14_OPCUA_Subsystem_Design.md)） |
+| CR 1.08 | Public key infrastructure certificates | SL2 | 符合 | HTTPS/xnginx 憑證、OPC UA PFX、Certificate/create；每專案 server 憑證信任清單與未信任憑證清單；支援憑證匯入/下載。（SRS：[FR-OPC-005、FR-OPC-021](../SRS/07_OPCUA_Subsystem.md)、[NFR-SEC-004](../SRS/05_Nonfunctional_Requirements.md)；SDS：[SDS-08 §6.2、§7](../SDS/08_Security_Design.md)、[SDS-14 §4.5](../SDS/14_OPCUA_Subsystem_Design.md)） |
+| CR 1.09 | Strength of public key-based authentication | SL2 | 符合 | TLS 1.2/1.3、OPC UA SecurityPolicy；SHA1 簽章憑證預設拒絕；憑證金鑰強度依設定。（SRS：[NFR-SEC-004、NFR-OPC-008](../SRS/05_Nonfunctional_Requirements.md)；SDS：[SDS-08 §7](../SDS/08_Security_Design.md)、[SDS-14 §4.5](../SDS/14_OPCUA_Subsystem_Design.md)） |
 | CR 1.09 RE(1) | Hardware security for public key-based authentication | SL3 | 不適用（Web Server） | 私鑰可由 OS 檔案/憑證存放區保護；無 HSM。 |
 | CR 1.10 | Authenticator feedback | SL1 | 部分符合 | 登入失敗回一般錯誤，不顯示密碼；HTTPS 防止竊聽。（SRS：[FR-CLI-013](../SRS/03_Functional_Requirements.md)、[NFR-SEC-011](../SRS/05_Nonfunctional_Requirements.md)；SDS：[SDS-08 §3.2、§11](../SDS/08_Security_Design.md)） |
 | CR 1.11 | Unsuccessful login attempts | SL1 | 符合 | OPC UA 以 `OPCUA_LoginLock` 管理失敗次數/鎖定；登入經 HTTPS。（SRS：[FR-CLI-005](../SRS/03_Functional_Requirements.md)、[FR-OPC-011](../SRS/07_OPCUA_Subsystem.md)、[NFR-SEC-015](../SRS/05_Nonfunctional_Requirements.md)；SDS：[SDS-08 §3.1](../SDS/08_Security_Design.md)、[SDS-14 §4.4](../SDS/14_OPCUA_Subsystem_Design.md)） |
@@ -107,7 +107,7 @@
 | ID | Name | SL | 狀態 | EdgeView（OPC UA 版）實作 |
 |----|------|----|------|---------------------------|
 | CR 3.01 | Communication integrity | SL1 | 符合 | TLS 保護 REST/WS；OPC UA Sign/SignAndEncrypt。（SRS：[NFR-SEC-004](../SRS/05_Nonfunctional_Requirements.md)、[IF-COM-001、IF-COM-002](../SRS/04_External_Interface_Requirements.md)、[NFR-OPC-008](../SRS/05_Nonfunctional_Requirements.md)；SDS：[SDS-08 §7](../SDS/08_Security_Design.md)、[SDS-14 §4.9](../SDS/14_OPCUA_Subsystem_Design.md)） |
-| CR 3.01 RE(1) | Communication authentication | SL2 | 符合 | TLS 憑證、OPC UA 應用憑證、Session。（SRS：[NFR-SEC-004、NFR-SEC-005](../SRS/05_Nonfunctional_Requirements.md)、[NFR-OPC-007、NFR-OPC-008](../SRS/05_Nonfunctional_Requirements.md)；SDS：[SDS-08 §3、§7](../SDS/08_Security_Design.md)） |
+| CR 3.01 RE(1) | Communication authentication | SL2 | 符合 | TLS 憑證、OPC UA 應用憑證、Session；OPC UA server 憑證須在專案信任清單。（SRS：[NFR-SEC-004、NFR-SEC-005](../SRS/05_Nonfunctional_Requirements.md)、[NFR-OPC-007、NFR-OPC-008](../SRS/05_Nonfunctional_Requirements.md)；SDS：[SDS-08 §3、§7](../SDS/08_Security_Design.md)） |
 | CR 3.02 | Protection from malicious code | N/A | 部分符合 | 無內建 AV；依 Host/端點防護。（SRS：[NFR-SEC-012、NFR-SEC-014](../SRS/05_Nonfunctional_Requirements.md)、[FR-CLI-063](../SRS/03_Functional_Requirements.md)；SDS：[SDS-08 §9](../SDS/08_Security_Design.md)、[SDS-11](../SDS/11_Design_Decisions_and_Risks.md)） |
 | EDR 3.02 | Protection from malicious code | SL1 | 不適用（Web Server） | 非嵌入式裝置。 |
 | HDR 3.02 | Protection from malicious code | SL1 | 不適用（OS/硬體） | 由 Host/AV 負責。 |
@@ -277,9 +277,9 @@
 - **對應**：[NFR-SEC-001、NFR-OPC-007](../SRS/05_Nonfunctional_Requirements.md)、[IF-SW-005](../SRS/04_External_Interface_Requirements.md)、[SDS-08 §2、§8.1](../SDS/08_Security_Design.md)
 
 #### A.2.2 CR 1.02 RE(1) Unique identification and authentication（部分符合）
-- **現況**：OPC UA 每個連線可設定獨立應用憑證/PFX，Certificate/create 可產生憑證。
-- **部分符合原因**：憑證機制未涵蓋所有服務程序；憑證輪替、撤銷、到期監控與信任清單管理仍依人工。
-- **建議**：為 Metadata/Runtime/Alarm 等服務建立專屬憑證或金鑰；自動化到期提醒與輪替；建立憑證撤銷與信任清單程序；記錄憑證指紋於啟動日誌。
+- **現況**：OPC UA 每個連線可設定獨立應用憑證/PFX，Certificate/create 可產生憑證；Server Trust UI 可管理每專案信任/拒絕清單、TrustAll 開關與 SHA1 拒絕（預設關閉 TrustAll、拒絕 SHA1），並列出連線時偵測到的未信任憑證。
+- **部分符合原因**：憑證機制未涵蓋所有服務程序；憑證輪替、撤銷、到期監控仍需人工維運（信任清單已由產品 UI 管理）。
+- **建議**：為 Metadata/Runtime/Alarm 等服務建立專屬憑證或金鑰；自動化到期提醒與輪替；將信任清單與撤銷納入維運程序；記錄憑證指紋於啟動日誌。
 - **對應**：[FR-OPC-005、FR-OPC-021、FR-OPC-027](../SRS/07_OPCUA_Subsystem.md)、[NFR-OPC-008](../SRS/05_Nonfunctional_Requirements.md)、[SDS-14 §4.5](../SDS/14_OPCUA_Subsystem_Design.md)
 
 #### A.2.3 CR 1.05 Authenticator management（部分符合）

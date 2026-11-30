@@ -310,7 +310,7 @@ flowchart TB
 | RID-EV-025 | WEB | CORS／Origin 過寬（Data Agent／Ingress 允許任意來源帶憑證） | Data Agent／Ingress | Information Disclosure | High | Moderate | High | MID-EV-010 | 降低 | R-015、R-026；SDS-08 §8.1 |
 | RID-EV-026 | WEB | 錯誤訊息或日誌洩漏密碼、Token、連線字串 | All | Information Disclosure | Moderate | Moderate | Moderate | MID-EV-019 | 降低 | R-023；SDS-08 §11 |
 | RID-EV-027 | OPC | OPC UA 連線未加密或未簽章（SecurityPolicy 設定不當） | Data Agent／History／OPC Server | Information Disclosure | Moderate | High | High | MID-EV-006 | 降低 | NFR-OPC-008；SDS-14 §4.9 |
-| RID-EV-028 | OPC | 自動接受不受信任憑證或允許 SHA1 憑證 | Data Agent | Spoofing | High | High | High | MID-EV-007 | 降低 | R-027；SDS-08 §8.1 |
+| RID-EV-028 | OPC | 自動接受不受信任憑證或允許 SHA1 憑證 | Data Agent | Spoofing | High | High | High | MID-EV-007 | 降低 | R-027（Fixed）；SDS-08 §8.1 |
 | RID-EV-029 | OPC | OPC UA 應用憑證／PFX 私鑰外洩或未保護 | Data Agent／Config UI | Information Disclosure | Moderate | High | High | MID-EV-008 | 降低 | FR-OPC-005、FR-OPC-021；SDS-14 §4.5 |
 | RID-EV-030 | OPC | OPC UA 使用者憑證洩漏或匿名登入 | Data Agent | Spoofing | Moderate | High | High | MID-EV-006、MID-EV-007 | 降低 | FR-OPC-014；SDS-14 §4.4 |
 | RID-EV-031 | OPC | 未授權或超範圍寫值（SetTagValue） | Data Agent | Tampering | Moderate | High | High | MID-EV-005、MID-EV-006 | 降低 | FR-OPC-017；SDS-14 §4.3 |
@@ -371,7 +371,7 @@ flowchart TB
 | MID-EV-004 | 密碼政策、加鹽雜湊、失敗鎖定 | Metadata | 002、003、009 |
 | MID-EV-005 | RBAC／專案／畫面／OPC UA UserFunc／UserProject | Metadata／Data Agent／UI | 006、011、012、014、015、016、031、038 |
 | MID-EV-006 | OPC UA SecurityPolicy 與 SignAndEncrypt | Data Agent／OPC Server | 027、030、031 |
-| MID-EV-007 | OPC UA 憑證信任清單、拒絕 SHA1、人工信任 | Data Agent | 028、030 |
+| MID-EV-007 | OPC UA 憑證信任清單、TrustAll 開關、拒絕 SHA1、未信任憑證清單 | Data Agent | 028、030 |
 | MID-EV-008 | PFX／憑證保護、輪替與備份加密 | Data Agent／Config UI | 029、045、046 |
 | MID-EV-009 | Data Agent／Alarm Agent Bearer 僅 loopback、時間戳強制 | Data Agent／Alarm | 033、034、035 |
 | MID-EV-010 | CORS／Origin 白名單與 Credentials 限制 | Data Agent／Ingress | 025、036 |
@@ -412,12 +412,12 @@ flowchart TB
 | R-024 | 權限檢查分散 | RID-EV-011、014 | Open | 集中式授權 middleware |
 | R-025 | Data Agent 時間戳未強制 | RID-EV-035 | Fixed | 非 GET 強制毫秒時間戳、內部呼叫補值、新增測試；殘餘窗口內重放需 nonce/HMAC |
 | R-026 | Data Agent CORS 過寬 | RID-EV-025、036 | Fixed | `CorsOriginPolicy` Origin 白名單（設定清單＋私有網段），僅白名單帶 Credentials |
-| R-027 | OPC UA 憑證自動接受 | RID-EV-028 | Open | 信任清單、拒絕 SHA1 |
+| R-027 | OPC UA 憑證自動接受 | RID-EV-028 | Fixed | 專案信任清單（`opcua_servertrust`）＋TrustAll 開關；SHA1 預設拒絕；未信任憑證記錄至 `opcua_untrustedserver`；信任變更即時失效快取；測試 `OpcUaServerTrustPolicyTests` |
 | R-029／R-030 | Alarm 埠／Root path 參數來源 | RID-EV-067 | Fixed | 統一預設；`dbport`/`alarmport` 由 Metadata `config.yaml` 經 `QueryBodyKey` 提供 |
 | R-032 | OPC UA 大量輪詢 | RID-EV-033、037 | Open | 分組／訂閱／調整間隔 |
 | R-035 | xnginx 設定變體漂移（正式部署固定單一 `Proxy\xnginx.yaml`） | RID-EV-066 | Accepted | 正式版僅部署固定路徑與單一設定；保留基準比對與啟動煙霧測試 |
 
-> 已修復（SDS-13）：R-001 Session secret、R-002 全域 TLS 驗證、R-003 `/record/queryrecord`、R-006 WebSocket 認證、R-007 WS 登入 Session 綁定、R-008 輪詢間隔、R-009 Record TTL、R-018/R-028 預設 DB 帳密、R-019 動態 SQL。仍須以測試報告補證（CRA-02 CP-4）。
+> 已修復（SDS-13）：R-001 Session secret、R-002 全域 TLS 驗證、R-003 `/record/queryrecord`、R-006 WebSocket 認證、R-007 WS 登入 Session 綁定、R-008 輪詢間隔、R-009 Record TTL、R-018/R-028 預設 DB 帳密、R-019 動態 SQL、R-025 時間戳、R-026 CORS、R-027 OPC UA 憑證信任。仍須以測試報告補證（CRA-02 CP-4）。
 
 ## 10. STRIDE 對照
 
@@ -543,6 +543,7 @@ flowchart TB
 | 2.0 | 2026-11-23 | 改寫為 EdgeView + OPC UA 專屬威脅模型；新增 RID-EV-001~071、MID-EV-001~028，同步 IEC 62443-4-2／EN 18031／CRA Annex I 對照與舊 RID 對照 |
 | 2.1 | 2026-11-23 | R-007（WS 登入掃描所有 Session）改為 Fixed；更新殘餘風險與 RID 對照 |
 | 2.2 | 2026-11-23 | R-018/R-028（預設 DB 帳密）與 R-019（動態 SQL 組裝）改為 Fixed；同步 SDS-13 與驗收說明 |
+| 2.3 | 2026-11-30 | R-027（OPC UA 憑證自動接受）改為 Fixed：專案信任清單／TrustAll 開關、SHA1 預設拒絕、未信任憑證清單；同步 SDS-08/SDS-11/SDS-13/SDS-14、CRA-02/CRA-03、SRS-06/SRS-07 與 62443 對照 |
 
 ## 14. 追溯
 

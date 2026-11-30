@@ -127,6 +127,7 @@ flowchart LR
 | FR-OPC-015~019 | SDS-14 §4.5~4.7 | `Controllers/TagValueController.cs`、`TagDetailController.cs`、`DataLogController.cs`、`BrowseController.cs` | TC-OPC-015 讀/寫/歷史 |
 | FR-OPC-020 | SDS-14 §4.8 | `OpcUaCacheService.cs`、`sync/OpcUaSync.cs` | TC-OPC-020 連線池 |
 | FR-OPC-021 | SDS-14 §4.5 | `CertificateController.cs`、`CertificateBuilder.cs` | TC-OPC-021 憑證 |
+| FR-OPC-005、FR-OPC-027（憑證信任，R-027） | SDS-14 §4.5、§4.8、§9 | `OpcUaServerTrustService.cs`、`OpcUaClientV2.cs`、`OpcUaUntrustedServerService.cs`、`TrustController.go`、`serverTrust/index.vue` | TC-OPC-027 憑證信任（`OpcUaServerTrustPolicyTests`） |
 | FR-OPC-022 | SDS-14 §4.9 | `Calc*`、`Acc*`、`SystemPoint*`、`ConstTag*` | TC-OPC-022 測點 |
 | FR-OPC-023 | SDS-14 §4.5、§6.5 | `AlarmAgentClient.cs`、`AlarmTagFields.cs` | TC-OPC-023 Alarm 欄位 |
 | FR-OPC-024~027 | SDS-14 §4.4、§4.10 | `Constraint/*`、`Exception/*`、`Program.cs` | TC-OPC-024 角色/安全 |

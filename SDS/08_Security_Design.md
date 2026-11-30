@@ -254,6 +254,7 @@ sequenceDiagram
 | 授權 | Metadata 專案/角色 | Metadata 專案/角色 | `role`/`permissions` |
 | 傳輸 | 對外 HTTPS（xnginx 預設）、PFX；loopback HTTP | 對外 HTTPS（xnginx 預設）；loopback HTTP | HTTPS（預設） |
 | OPC UA | SecurityMode/Policy、UserIdentity、PFX | 透過 Data Agent | — |
+| OPC UA server 憑證信任 | 每專案信任清單＋TrustAll 開關；SHA1 預設拒絕；未信任憑證記錄 | 透過 Data Agent | Server Trust 管理 |
 | 內部呼叫 | Bearer（`aes_secret` 推導） | Bearer（輪詢 Data Agent） | — |
 | 稽核 | Serilog | 警報歷史/Ack | Metadata 稽核 |
 
@@ -261,7 +262,7 @@ sequenceDiagram
 
 1. Data Agent `PacketTimestampMiddleware` 已修正：非 GET 強制 Unix 毫秒時間戳，內部呼叫（Metadata／Alarm Agent）已補值；殘餘風險為容差窗口內重放。
 2. CORS 已白名單化：`CorsOriginPolicy` 僅允許設定清單與 localhost/loopback/私有網段 Origin 帶 Credentials。
-3. `AutoAcceptUntrustedCertificates=true`、`RejectSHA1SignedCertificates=false`。
+3. OPC UA server 憑證信任已修正（R-027）：SDK `AutoAcceptUntrustedCertificates=false`；以每專案 `opcua_servertrust` 清單＋`opcua_trustsettings`（TrustAll／RejectSHA1）決定；SHA1 預設拒絕；未信任憑證記錄至 `opcua_untrustedserver`。殘餘：憑證生命週期（到期/輪替/撤銷）仍需維運。
 4. 預設 DB 帳密硬編碼（`Program.cs`、`service/app.go`）：已於 R-018/R-028 移除，改由環境變數/Secret 提供。
 5. Runtime/History 同映像，若 `isHistory` 設定錯誤會暴露錯誤端點（以 400 阻擋）。
 6. Root path 直連參數（`dbport`/`alarmport`）由 Metadata `config.yaml` 提供；未設定時可能無法連線。
@@ -269,9 +270,9 @@ sequenceDiagram
 
 **建議**
 
-1. 時間戳中介層已修正；`wax_opcua_agent.Tests` 覆蓋缺少／過期／未來時間戳與 CORS Origin 白名單。
+1. 時間戳中介層已修正；`wax_opcua_agent.Tests` 覆蓋缺少／過期／未來時間戳、CORS Origin 白名單與伺服器憑證信任政策（Trust/Deny/TrustAll/SHA1）。
 2. CORS 已白名單化；公開 FQDN UI 需列入 `MyService:Cors:AllowedOrigins`，並定期檢視 `AllowPrivateNetwork`。
-3. 正式環境關閉自動接受憑證，使用信任清單。
+3. 正式環境保持 TrustAll 關閉，於 Server Trust List 逐筆信任；定期檢視未信任憑證清單並輪替憑證。
 4. DB 帳密已改由 Secret/環境變數（R-018/R-028 Fixed）；部署時需設定 `ENSAAS_SERVICES`/`LOG_ENV` 或合併 `RegisterDBEnv.reg`。
 5. UI 與 Agent 全面 HTTPS；OPC UA 使用 SignAndEncrypt。
 6. 針對 `GetTagValue`/`GetDataLog` 加速率限制與審計。
@@ -355,6 +356,7 @@ sequenceDiagram
 6. 密碼已改 Argon2id（含舊 SHA-256 登入即升級，R-004）。
 7. 已完成：不再下發 CSRF Cookie，`csrfToken` 僅存於 Session 與 response body。
 8. 已完成：Session Cookie（`graphicSession` / `settingSession`）統一 `HttpOnly` + `SameSite=Lax`，HTTPS 加 `Secure`。
+9. 已完成：OPC UA server 憑證預設不自動接受，使用每專案信任清單／TrustAll 開關；SHA1 預設拒絕（R-027）。
 
 ### 14.2 建議（P1）
 

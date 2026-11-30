@@ -162,7 +162,7 @@
 | NFR-OPC-005 | 可靠 | Agent/Alarm 重啟後 30 秒內恢復。 | Must | 故障演練 |
 | NFR-OPC-006 | 可靠 | OPC UA Server 斷線回 Bad Quality，恢復後重連。 | Must | 斷線測試 |
 | NFR-OPC-007 | 安全 | 外部請求需 Session/Bearer；Bearer 僅 loopback。 | Must | 滲透 |
-| NFR-OPC-008 | 安全 | 支援 HTTPS/PFX、OPC UA Sign/SignAndEncrypt。 | Should | 組態檢查 |
+| NFR-OPC-008 | 安全 | 支援 HTTPS/PFX、OPC UA Sign/SignAndEncrypt；伺服器憑證須符合專案信任清單，SHA1 預設拒絕。 | Should | 組態檢查 |
 | NFR-OPC-009 | 稽核 | 登入、設定變更、Ack/Process 可追溯。 | Must | 日誌 |
 | NFR-OPC-010 | i18n | UI 支援 en/tw/zh。 | Should | UAT |
 | NFR-OPC-011 | 擴充 | 多專案/連線/Tag；History 可水平擴充。 | Should | 容量 |

@@ -20,6 +20,7 @@
 | R-005 | CSRF Token 存於非 HttpOnly Cookie | Fixed | 移除 `csrfToken` Cookie 下發；token 僅存於 Session 與 response body，`validateToken` 由 Session 還原 |
 | R-036 | Session Cookie 未 HttpOnly | Fixed | `graphicSession`/`settingSession` 由四個服務的 `pgstore.Save()` 統一設 `HttpOnly` + `SameSite=Lax`，HTTPS 加 `Secure` |
 | R-037 | Session 上游密碼明文儲存 | Fixed | 僅 WebAccess/X 保存；`password` 以 AES-256-GCM 加密，金鑰 HKDF 自 `SESSION_SECRET`／`aes_secret`；OPC UA、xnginx 不保存 |
+| R-027 | OPC UA 憑證自動接受 | Fixed | 預設不自動接受；每專案信任清單＋TrustAll／SHA1 設定；未信任憑證清單；信任變更即時失效 |
 
 ## 2. R-001 Session secret
 
@@ -327,7 +328,40 @@ sessionKey = HKDF-SHA256(
 3. 同一帳號在 metadata、xnginx、runtime proxy、alarm agent 的驗證結果一致。
 4. `go test ./security/` 通過（新/舊格式、錯誤密碼、pepper、惡意參數）。
 
-## 12. 部署需求
+## 12. R-027 OPC UA 憑證信任
+
+### 12.1 設計
+
+- Data Agent 的 OPC UA SDK `AutoAcceptUntrustedCertificates` 預設 `false`；不再全域接受未受信任的伺服器憑證。
+- 每專案政策來源：
+  - `opcua_trustsettings`：`trustallservers`（預設 `false`）、`rejectsha1signedcertificates`（預設 `true`）。
+  - `opcua_servertrust`：以 `serverhost`（IP／主機名，大小寫不敏感）設定 `0=Trust` / `1=Deny`；legacy `2` 視為 Deny。
+- 決策順序：SHA1 拒絕（若啟用）→ 明確 Deny → 已在信任清單（或 SDK 判定良好）→ TrustAll → 其餘拒絕。
+- 拒絕時寫入 `opcua_untrustedserver`（Subject、Issuer、指紋、序號、有效期限、原因、命中次數），供設定 UI「Deny Server List」檢視。
+- 信任政策快取 30 秒；Metadata 於信任清單／設定變更後呼叫 `Certificate/trust/invalidate`，Data Agent 失效快取並關閉受影響連線，下次連線套用新政策。
+- 設定 UI「Server Trust」提供 TrustAll、Accept SHA1、Server Trust List、Deny Server List；變更經 Metadata `/api/setting/opcua/trust/*` 儲存。
+
+### 12.2 程式位置
+
+| 元件 | 檔案 |
+|------|------|
+| 信任政策/快取 | `wax_opcua_agent/wax_opcua_agent/Services/OpcUaServerTrustService.cs` |
+| 憑證驗證回呼 | `.../Services/opcua/OpcUaClientV2.cs`（`AttachClientCertificateValidation`、`Connect`） |
+| 未信任憑證記錄 | `.../Services/OpcUaUntrustedServerService.cs` |
+| 快取失效/重連 | `.../Controllers/CertificateController.cs`、`.../Services/OpcUaTrustInvalidationService.cs` |
+| SDK 設定 | `.../Services/OpcUaCacheService.cs`（`AutoAcceptUntrustedCertificates=false`） |
+| Metadata API/資料表 | `wax_metadata-service/controller/opcua/TrustController.go`、`model/opcua/TrustModel.go` |
+| 設定 UI | `wax_opcua_agent_ui/src/views/serverTrust/index.vue` |
+
+### 12.3 驗收
+
+1. 預設未設定 `opcua_trustsettings` 時，未在 `opcua_servertrust` 的 Server 連線被拒，並出現在未信任憑證清單。
+2. 對 host 設為 Trust 後，該 Server 可連線；設為 Deny 後即使 TrustAll 開啟仍被拒。
+3. `rejectsha1signedcertificates=true` 時 SHA1 簽章憑證被拒；關閉時才可接受。
+4. 「Trust all server certificates」變更後，受影響連線被關閉並以新政策重連。
+5. `dotnet test wax_opcua_agent.Tests`：`OpcUaServerTrustPolicyTests` 通過。
+
+## 13. 部署需求
 
 | 項目 | 需求 |
 |------|------|
@@ -343,7 +377,7 @@ sessionKey = HKDF-SHA256(
 
 K8s 環境若未注入 `SESSION_SECRET` 且資料庫沒有 `aes_secret`，服務會依設計啟動失敗，這是 R-001 的 fail-closed 行為。
 
-## 13. 驗收
+## 14. 驗收
 
 1. 原始碼搜尋不得再出現固定 session secret 字串。
 2. 各服務 `go build ./...` 成功。
@@ -365,8 +399,12 @@ K8s 環境若未注入 `SESSION_SECRET` 且資料庫沒有 `aes_secret`，服務
 18. 設定 DB 環境變數後，Metadata/Runtime/xnginx/OPC UA Agent/Alarm Agent/hmi_log 均可連線；Alarm runtime 使用 `waxalarm`、metadata 使用 `waxconfig`。
 19. 以惡意 table/column/order/alias 呼叫查詢/更新 API，不會改變 SQL 結構或造成 SQL injection。
 20. WebAccess/X 登入後 `http_sessions.data` 的 `password` 為 `enc:v1:` 密文；舊明碼 session 可讀取，重新登入後升級；OPC UA/xnginx session 不含 `password`。
+21. 預設未在 `opcua_servertrust` 的 Server 連線被拒，並記錄於 `opcua_untrustedserver`。
+22. host 設為 Trust 可連線、設為 Deny 後即使 TrustAll 開啟仍被拒。
+23. `rejectsha1signedcertificates=true` 時 SHA1 簽章憑證被拒。
+24. 變更 TrustAll／信任清單後，Data Agent 快取失效且受影響連線重連。
 
-## 14. 後續追蹤
+## 15. 後續追蹤
 
 | 編號 | 項目 | 說明 |
 |------|------|------|

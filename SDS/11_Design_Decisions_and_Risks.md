@@ -408,10 +408,11 @@
 | 項目 | 內容 |
 |------|------|
 | 嚴重度 | High |
-| 證據 | `AutoAcceptUntrustedCertificates=true`、`RejectSHA1SignedCertificates=false` |
+| 證據 | 原 `AutoAcceptUntrustedCertificates=true`、`RejectSHA1SignedCertificates=false` |
 | 影響 | 中間人/偽造 Server |
-| 緩解 | 信任清單、拒絕 SHA1 |
-| 狀態 | Open |
+| 緩解 | 已修：SDK 預設 `AutoAcceptUntrustedCertificates=false`；每專案 `opcua_servertrust` 信任清單＋`opcua_trustsettings`（TrustAll／RejectSHA1，預設 false／true）；未信任憑證記錄至 `opcua_untrustedserver`；信任設定變更後由 Metadata 呼叫 `Certificate/trust/invalidate` 失效快取並重連受影響伺服器；設定 UI「Server Trust」可 Trust／Deny |
+| 驗證 | `OpcUaServerTrustPolicyTests`：Trust／Deny／TrustAll／SHA1 案例；`wax_opcua_agent.Tests` |
+| 狀態 | Fixed（2026-11-30）；殘餘：憑證到期、輪替與撤銷仍需維運 |
 
 ### R-028 OPC UA 預設 DB 帳密
 
@@ -554,11 +555,11 @@ flowchart LR
 
 | 階段 | 項目 |
 |------|------|
-| P0 | R-001、R-002、R-003、R-006、R-007、R-008、R-018、R-025、R-026、R-028 已修復；待處理 R-023、R-002-R、R-027 |
+| P0 | R-001、R-002、R-003、R-006、R-007、R-008、R-018、R-025、R-026、R-027、R-028 已修復；待處理 R-023、R-002-R |
 | P1 | R-015、R-016、R-022、R-031、R-032（R-004、R-005、R-019、R-029、R-030、R-036 已修復；R-035 已接受） |
 | P2 | R-010、R-011、R-017、R-021、R-033、R-034、TD-001~008 |
 
-> R-001/R-002/R-003/R-004/R-006/R-007/R-008/R-009/R-018/R-019/R-028/R-036 的修復設計、部署需求與驗收紀錄見 [SDS-13](13_Security_Remediation.md)。R-009 原列 P2，已完成修復。R-002-R 代表個別外部 HTTP client 仍停用 TLS 驗證的殘餘項目。
+> R-001/R-002/R-003/R-004/R-006/R-007/R-008/R-009/R-018/R-019/R-025/R-026/R-027/R-028/R-036 的修復設計、部署需求與驗收紀錄見 [SDS-13](13_Security_Remediation.md)。R-009 原列 P2，已完成修復。R-002-R 代表個別外部 HTTP client 仍停用 TLS 驗證的殘餘項目。
 
 ## 6. 決策記錄格式
 

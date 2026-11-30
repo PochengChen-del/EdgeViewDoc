@@ -103,6 +103,7 @@ flowchart LR
     Login --> Projects --> OrgTree
     OrgTree --> Project
     Project --> Connect --> Tag
+    Project --> ServerTrust
     OrgTree --> AlarmSetting
     User --> OPCUAUser
     User --> GraphicUser
@@ -132,6 +133,7 @@ flowchart LR
 | `projects` | 專案清單、建立/修改/刪除 | `/api/opcua/projectlist`、`/api/opcua/proj/*` |
 | `orgTree/project` | 專案樹、連線/常數/計算/系統測點 | `/api/setting/opcua/*` |
 | `orgTree/connect` | 連線屬性、Tag 清單、節點瀏覽 | `/api/setting/opcua/connect*`、`/api/opcua/roottag`、`/api/opcua/nodetag` |
+| `serverTrust` | 伺服器憑證信任：TrustAll、SHA1、Trust/Deny 清單、未信任憑證清單 | `/api/setting/opcua/trust/*`、`/api/setting/opcua/trust/untrusted/*` |
 | `orgTree/tagCreateForm`/`tagUpdateForm` | Tag 編輯 | `/api/opcua/tag/*` |
 | `orgTree/tag/alarm`、`alarmSetting` | 警報規則/等級/顏色/門檻 | `/api/setting/opcua/alarm/*` |
 | `user` | OPC UA 使用者、Graphic 使用者、鎖定 | `/api/opcua/user*`、`/api/opcua/graphic/*` |
@@ -252,6 +254,7 @@ flowchart LR
 | POST | `/GetDataLog/{projid}` | History | 是 | 聚合歷史 |
 | POST | `/GetRawDataLog/{projid}` | History | 是 | 原始歷史 |
 | POST | `/Certificate/create` | Runtime | 是 | 產生 PFX |
+| POST | `/Certificate/trust/invalidate` | Runtime | 是 | Metadata 通知失效信任政策快取並重連受影響連線 |
 | GET | `/swagger/*` | 兩者 | 否 | API 文件 |
 
 ### 4.6 即時讀取流程
@@ -318,7 +321,14 @@ sequenceDiagram
 | 快取 | `_checkCache` 每 500 ms；`maxIdleTimeUaRequest=10 分鐘` |
 | 同步 | `OpcUaSync.LockAsync(uri)` 保證同一 Server 操作序列化 |
 | DB 池 | `NpgsqlDataSourcePool` 重用連線 |
-| 憑證 | PFX + SecurityMode/SecurityPolicy；`AutoAcceptUntrustedCertificates=true` |
+| 憑證 | PFX + SecurityMode/SecurityPolicy；`AutoAcceptUntrustedCertificates=false`；每專案信任清單／TrustAll／SHA1 政策（R-027） |
+
+**伺服器憑證信任（R-027）**
+
+- SDK `AutoAcceptUntrustedCertificates=false`；`RejectSHA1SignedCertificates` 由每專案 `opcua_trustsettings.rejectsha1signedcertificates` 決定（預設 `true`）。
+- `opcua_servertrust` 以 `serverhost`（IP／主機名）設定 `0=Trust`／`1=Deny`；SHA1 拒絕與明確 Deny 優先於 TrustAll。
+- 未信任憑證寫入 `opcua_untrustedserver`，由設定 UI「Deny Server List」呈現 Subject／Issuer／指紋／有效期限／原因。
+- 政策快取 30 秒；Metadata 信任設定變更後呼叫 `Certificate/trust/invalidate`，Data Agent 失效快取並關閉受影響連線，下次連線套用新政策。
 
 ### 4.9 測點服務
 
@@ -596,6 +606,9 @@ Authorization: Bearer <internal-service-token>
 | `OPCUA_UserFunc` | `id`,`function` | `edit` |
 | `OPCUA_UserProject` | `userid`,`projid` | `usertype` |
 | `OPCUA_LoginLock` | 依實作 | 鎖定狀態 |
+| `OPCUA_TrustSettings` | `projid` | `trustallservers`（預設 false）、`rejectsha1signedcertificates`（預設 true） |
+| `OPCUA_ServerTrust` | `id`；unique(`projid`,`serverhost`) | `serverhost`、`status`（0=Trust／1=Deny）、`note` |
+| `OPCUA_UntrustedServer` | `id`；unique(`projid`,`serverhost`,`thumbprint`) | `connectionname`、`subject`、`issuer`、`thumbprint`、`serialnumber`、`notbefore/notafter`、`reason`、`hitcount`、`firstseen/lastseen` |
 
 ### 7.2 Alarm Runtime（waxalarm）
 
@@ -731,7 +744,7 @@ flowchart TB
 | CSRF | Body/header `csrfToken` |
 | 內部呼叫 | `aes_secret` 推導 Bearer；僅 loopback |
 | 傳輸 | HTTPS/PFX；OPC UA SecurityMode/Policy |
-| OPC UA 憑證 | PFX 儲存於 `OPCUA_ConnectBody.cert` |
+| OPC UA 憑證 | PFX 儲存於 `OPCUA_ConnectBody.cert`；server 憑證須符合每專案信任清單，SHA1 預設拒絕（R-027） |
 | 權限 | Metadata 專案/使用者/角色；UI 依 `permissions` |
 | 稽核 | Metadata 登入/設定；Alarm Ack/Process 歷史 |
 
@@ -843,7 +856,7 @@ stateDiagram-v2
 |------|------|--------|------|
 | R-OPC-001 | Data Agent 時間戳未強制 | High | Fixed：非 GET 強制毫秒 `packetTimestamp`，內部呼叫已補值；測試 `wax_opcua_agent.Tests`。殘餘：窗口內重放需 nonce/HMAC |
 | R-OPC-002 | CORS 允許任意 Origin + Credentials | High | Fixed：`CorsOriginPolicy` 白名單（設定清單 + localhost/loopback/私有網段），僅允許清單 Origin 帶 Credentials |
-| R-OPC-003 | 自動接受不受信任憑證 | High | `AutoAcceptUntrustedCertificates=true` |
+| R-OPC-003 | 自動接受不受信任憑證 | High | Fixed（R-027）：`AutoAcceptUntrustedCertificates=false`；每專案信任清單＋TrustAll 開關；SHA1 預設拒絕；未信任憑證記錄至 `opcua_untrustedserver`；信任變更即時失效快取；測試 `OpcUaServerTrustPolicyTests` |
 | R-OPC-004 | 預設 DB 帳密硬編碼（已修） | High | 已修（R-018/R-028）：移除 `Program.cs`/`service/app.go` 的 `postgres/Postgre@sql1`，改由 `ENSAAS_SERVICES`/`VCAP_SERVICES` 提供 |
 | R-OPC-005 | Runtime/History 同映像不同埠 | Medium | 需两个進程與正確 `isHistory`，部署易錯 |
 | R-OPC-006 | Alarm 預設埠不一致 | Medium | 已統一為 28889（程式預設、`config.yaml`、Runtime 設定） |

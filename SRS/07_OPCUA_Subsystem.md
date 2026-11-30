@@ -112,7 +112,7 @@ UI 權限沿用 Metadata Service 的 `role`、`permissions`、`account` Cookie�
 | FR-OPC-024 | 角色限制 | Must | Runtime 端點在 History 角色回 400；History 端點在 Runtime 角色回 400。 | 角色錯用被拒。 |
 | FR-OPC-025 | 健康與日誌 | Should | 提供 Swagger、結構化日誌、例外統一格式。 | 例外回 `errors`；日誌可追蹤。 |
 | FR-OPC-026 | 效能 | Must | 批次讀取、快取、連線重用；大量 Tag 不阻塞。 | 1000 Tags 回應時間符合 NFR-OPC-001。 |
-| FR-OPC-027 | 傳輸安全 | Should | 支援 HTTPS/PFX；OPC UA 安全模式/政策可設定。 | 啟用後可連線；憑證錯誤可診斷。 |
+| FR-OPC-027 | 憑證信任與傳輸安全 | Should | 支援 HTTPS/PFX；OPC UA 安全模式/政策可設定；伺服器憑證須在專案信任清單（或 TrustAll），SHA1 預設拒絕。 | 啟用後可連線；未信任憑證被拒並可於設定 UI 信任/拒絕；憑證錯誤可診斷。 |
 
 ### 4.3 Alarm Agent（FR-OPC-028 ~ FR-OPC-045）
 
@@ -229,7 +229,7 @@ POST /uadb/GetDataLog/12
 | Agent | 即時/歷史/寫值/瀏覽/憑證；Runtime/History 角色正確 |
 | Alarm | 規則觸發、優先級、Ack/Process、重啟復原 |
 | 整合 | Client 直連即時/歷史；Alarm 清單/歷史/Ack |
-| 安全 | 未認證被拒；Bearer 僅 loopback；TLS 可啟用 |
+| 安全 | 未認證被拒；Bearer 僅 loopback；TLS 可啟用；未信任憑證被拒、SHA1 拒絕 |
 | 效能 | 符合 NFR-OPC-001~004 |
 
 ## 8. 限制與假設
@@ -237,10 +237,10 @@ POST /uadb/GetDataLog/12
 1. 設定 UI 依賴 xnginx + Metadata Service 的 OPC UA API；Metadata 不可用時無法設定。
 2. Client 邏輯直連 Data Agent，實體經 xnginx `/ua`、`/uadb`、`/uaam`；瀏覽器模式需 CORS/Cookie。
 3. OPC UA Server 需支援 Historical Access 才能查歷史。
-4. 憑證信任需人工於 OPC UA Server 端設定。
+4. 用戶端應用憑證仍需於 OPC UA Server 端設定信任；Data Agent 對 Server 憑證的信任由設定 UI 管理。
 5. Alarm Agent 不提供設定寫入；設定由 Metadata/UI 管理。
 6. 多副本 Alarm/Agent 需共享 DB 與一致的 Session key。
-7. `packetTimestamp` 在 Data Agent 目前未實際強制（見 SDS-14 風險）。
+7. `packetTimestamp` 已強制（R-025）；容差窗口內重放仍需 nonce/HMAC。
 
 ## 9. 追溯
 

@@ -193,14 +193,20 @@ EdgeView 為三層式 HMI/SCADA 平台：
 | Security Policy | Basic256Sha256 或更強 |
 | 使用者身分 | 專用帳號 + 強密碼；避免匿名 |
 | 應用憑證（PFX） | 由受信任 CA 簽發；妥善保管私鑰 |
-| 憑證驗證 | 關閉「自動接受不受信任憑證」；使用信任清單 |
-| SHA1 | 拒絕 SHA1 簽章憑證 |
+| 憑證驗證 | 預設關閉「Trust all server certificates」；以 Server Trust List 逐筆信任 |
+| SHA1 | 保持關閉「Accept SHA1 signed certificates」（預設拒絕） |
 | 連線逾時/重連 | 依現場調整；斷線回 Bad Quality |
 | 稽核 | 登入、設定變更、Ack/Process 需留痕 |
 
 設定入口：`https://<host>:8881/sc/opcua`。
 
-> 注意：Data Agent 的 CORS、時間戳中介層與憑證自動接受屬已知待強化項目（RID-EV-025/028/035，見 §19），部署時請以反向代理與網路控制補償。
+> 憑證信任（R-027 已修）：Data Agent 預設不接受未受信任的伺服器憑證。設定入口「Server Trust」提供：
+> - **Trust all server certificates**：預設關閉；僅在隔離網路且無法維護清單時才短期開啟。
+> - **Accept SHA1 signed certificates**：預設關閉（拒絕 SHA1）；不建議開啟。
+> - **Server Trust List**：以 server host（IP／主機名）逐筆設定 Trust／Deny。
+> - **Deny Server List**：列出連線時偵測到但被拒絕的憑證，可檢視 Subject／指紋／有效期限後選擇 Trust 或 Deny。
+>
+> 信任設定變更後，Metadata 會通知 Data Agent 失效快取並重連受影響伺服器。CORS 與時間戳中介層（R-025/R-026）亦已修正。
 
 ## 11. Session、CSRF 與時間
 
@@ -331,7 +337,7 @@ EdgeView 為三層式 HMI/SCADA 平台：
 | 稽核日誌可被管理者刪除 | RID-EV-053 | 滅證風險 | 外部 SIEM/WORM、分權 |
 | 部分服務仍可用 HTTP `8880` | RID-EV-039 | 明文傳輸 | 關閉或導向 HTTPS |
 | 個別外部 client 停用 TLS 驗證 | RID-EV-040 | 中間人風險 | 改指定 CA；網路隔離 |
-| Data Agent CORS/時間戳/憑證自動接受待強化 | RID-EV-025、028、035、036 | 越權/重放/偽造 | 反向代理白名單、信任清單、網路控制 |
+| Data Agent 憑證生命週期（自動接受已修 R-027） | RID-EV-028、045、046 | 憑證到期、輪替與撤銷仍需人工維運 | 納入憑證清冊與到期監控；信任清單由 Server Trust UI 管理 |
 | 預設 DB 帳密（已修） | RID-EV-002、065 | 已移除預設密碼；未設定環境變數時連線失敗 | 確認 `RegisterDBEnv.reg` 或 Secret 已套用，並輪替預設密碼 |
 | 明文第三方 Driver Protocol | RID-EV-027、039 | 竊聽/重放 | VPN／專用網路 |
 | 無容器化/硬體加密模組 | RID-EV-029、046 | 隔離/金鑰保護有限 | OS 硬化、憑證存放區、CSPRNG |
