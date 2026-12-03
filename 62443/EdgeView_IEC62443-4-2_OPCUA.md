@@ -7,7 +7,7 @@
 >
 > CRA 對照：`CRA/CRA-01` v2.0（71 RID-EV／28 MID-EV）、`CRA/CRA-02`~`CRA-04`、`CRA/B-03-F01`。
 
-> **通訊協定**：EdgeView 系統預設使用 HTTPS（xnginx `protocol: https`，TLS 入口 `8881`，後端僅綁 loopback）。HTTP `8880` 僅保留為相容性選項；使用者若自行改為 `protocol: http` 或 `both` 並以 HTTP 連線，其傳輸風險由使用者自行承擔，不納入本對照表的符合性判定。
+> **通訊協定**：EdgeView 系統預設使用 HTTPS（xnginx `protocol: https`，TLS 入口 `8881`，後端僅綁 loopback）。HTTP `8880` 僅保留為相容性選項；使用者若自行改為 `protocol: http` 並以 HTTP 連線，其傳輸風險由使用者自行承擔，不納入本對照表的符合性判定。
 
 ## 1. 判定原則
 

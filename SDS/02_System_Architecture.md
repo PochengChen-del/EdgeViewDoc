@@ -156,7 +156,7 @@ flowchart LR
 | `/uaam/` | `uaam:28889` | OPC UA Alarm |
 | `/system/` | `system:28888` | 服務管理 |
 
-> 所有 `xnginx*.yaml` 的 `protocol` 預設為 `https`（WebSocket 即 `wss`）；`http`／`both`（`8880`）僅為相容舊版。
+> 所有 `xnginx*.yaml` 的 `protocol` 預設為 `https`（WebSocket 即 `wss`），僅能設定 `http` 或 `https`（同一時間只會啟動一種協定與連接埠）；`http`（`8880`）僅為相容舊版。
 >
 > `xnginx.x.yaml` 只開 HTTPS `8881`，apps 為 `waxconfig`/`waxapi`/`waxnotify`/`sc`/`wxproxy`，無 `system`。
 >
@@ -169,7 +169,7 @@ flowchart LR
 | 元件 | 預設位址 | 協定 | 備註 |
 |------|----------|------|------|
 | Client | 動態 | — | 桌面/行動/瀏覽器 |
-| **xnginx HTTPS/WSS** | `0.0.0.0:8881` | HTTPS／WSS | **地端統一入口（預設）**；`http://:8880` 僅 `protocol: http 或 both` |
+| **xnginx HTTPS/WSS** | `0.0.0.0:8881` | HTTPS／WSS | **地端統一入口（預設）**；`http://:8880` 僅 `protocol: http` |
 | Metadata HTTP | `127.0.0.1:28883` | HTTP（loopback） | xnginx `/sc/` upstream；對外 HTTPS |
 | Runtime HTTP/WS | `127.0.0.1:28884` | HTTP／WS（loopback） | xnginx `/wxproxy/`、`/ws/` upstream；對外 HTTPS／WSS |
 | OPC UA Data Agent（Runtime） | `127.0.0.1:28886` | HTTP（loopback） | xnginx `/ua/` upstream；對外 HTTPS |

@@ -2,7 +2,7 @@
 
 ## 1. 通訊總覽
 
-> **協定預設值**：所有對外（Client 可見）介面預設為 **HTTPS**，WebSocket 預設為 **WSS**。地端由 xnginx 的 `protocol: https`（`wax_nginx_ingress/xnginx*.yaml`）提供，對外連接埠預設 `8881`；`http`／`both`（`8880`）僅保留給相容舊版。內部服務以 loopback（`127.0.0.1`）HTTP 提供，不對外暴露。
+> **協定預設值**：所有對外（Client 可見）介面預設為 **HTTPS**，WebSocket 預設為 **WSS**。地端由 xnginx 的 `protocol: https`（`wax_nginx_ingress/xnginx*.yaml`）提供，對外連接埠預設 `8881`；`protocol` 僅能設定 `http` 或 `https`，`http`（`8880`）僅保留給相容舊版。內部服務以 loopback（`127.0.0.1`）HTTP 提供，不對外暴露。
 
 | 介面 | 服務 | 預設 | 協定（預設） | 用途 |
 |------|------|------|------|------|

@@ -64,7 +64,7 @@ flowchart TB
 
 ## 2. 部署與連接埠
 
-> 對外協定預設為 **HTTPS**（WebSocket 為 **WSS**）：xnginx `protocol: https`、連接埠 `8881`；`http`／`both`（`8880`）僅相容舊版。以下「上游 loopback」皆為內部 HTTP，不對外。
+> 對外協定預設為 **HTTPS**（WebSocket 為 **WSS**）：xnginx `protocol: https`、連接埠 `8881`；`protocol` 僅能設定 `http` 或 `https`，`http`（`8880`）僅相容舊版。以下「上游 loopback」皆為內部 HTTP，不對外。
 
 | 元件 | Port | 對外路徑（範例） | 說明 |
 |------|------|------------------|------|
@@ -829,7 +829,7 @@ stateDiagram-v2
 | `/wxproxy/*`、`/ws/so` | Runtime Proxy `:28884` |
 | `/system/*` | system `:28888` |
 
-> 地端路徑預設 `https://<EVS>:8881`（WebSocket `wss://<EVS>:8881`）由 xnginx 提供；`http://<EVS>:8880` 僅 `protocol: http|both` 時可用。EdgeHub 例外：Client 走 K8s Ingress `wxproxy<suffix>`，不由地端 xnginx 代理。
+> 地端路徑預設 `https://<EVS>:8881`（WebSocket `wss://<EVS>:8881`）由 xnginx 提供；`http://<EVS>:8880` 僅 `protocol: http` 時可用。EdgeHub 例外：Client 走 K8s Ingress `wxproxy<suffix>`，不由地端 xnginx 代理。
 
 - WebSocket 需 `proxy_http_version 1.1`、`Upgrade`/`Connection`。
 - Body 大小依歷史/憑證需求調整。

@@ -249,7 +249,7 @@ sequenceDiagram
 
 ### 5.1 路由
 
-> 地端 Client 對外預設為 `https://<EVS>:8881/wxproxy/record/*`（WebSocket 為 `wss://`），xnginx 去掉 `/wxproxy` 後轉發至 Runtime `/record/*`；`http://<EVS>:8880` 僅在 `protocol: http|both` 時提供。
+> 地端 Client 對外預設為 `https://<EVS>:8881/wxproxy/record/*`（WebSocket 為 `wss://`），xnginx 去掉 `/wxproxy` 後轉發至 Runtime `/record/*`；`http://<EVS>:8880` 僅在 `protocol: http` 時提供。
 
 | Method | Path | 認證 | 用途 |
 |--------|------|------|------|

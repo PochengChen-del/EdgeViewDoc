@@ -77,7 +77,7 @@ flowchart TB
 
 ### 2.1 手冊安裝/連線基準
 
-> 對外協定預設為 **HTTPS**（xnginx `protocol: https`，連接埠 `8881`），WebSocket 預設為 **WSS**；`http://<host>:8880` 僅在 `protocol: http|both` 時提供，屬相容舊版選項。
+> 對外協定預設為 **HTTPS**（xnginx `protocol: https`，連接埠 `8881`），WebSocket 預設為 **WSS**；`http://<host>:8880` 僅在 `protocol: http` 時提供，屬相容舊版選項。
 
 | 項目 | 值 |
 |------|----|
@@ -86,7 +86,7 @@ flowchart TB
 | WebAccess 設定 | `https://<host>:8881/SC/settings` |
 | OPC UA 設定 | `https://<host>:8881/sc/opcua` |
 | 瀏覽器（預設） | `https://<host>:8881/sc/` |
-| 瀏覽器（相容舊版，`protocol: http 或 both`） | `http://<host>:8880/sc/` |
+| 瀏覽器（相容舊版，`protocol: http`） | `http://<host>:8880/sc/` |
 | 桌面安裝路徑 | `C:\Advantech\WebAccess\SCClient`、`/opt/advantech/webaccess/scclient` |
 | 授權 | `wxlic activate/deactivate`、`graphix.lic` |
 
@@ -116,8 +116,8 @@ flowchart TB
 
 - **正式部署**固定為 `D:\Advantech\WebAccess\Proxy\xnginx.yaml`（單一設定）；SCServer 設定固定為 `D:\Advantech\WebAccess\SCServer\config.yaml` 與 `appsettings.json`。上表 `xnginx.*.yaml` 僅為開發/建置期依 datasource 產生的變體，不於同一正式安裝並存，故無設定漂移。
 - `xnginx` 會依 `apps[].app_name` 產生 `/sc/`、`/wxproxy/`、`/ua/`、`/uadb/`、`/uaam/`、`/ws/`、`/system/` location 與 upstream。
-- `protocol: https` 為預設對外協定（WebSocket 即 `wss`）；`nginx.net.https.port=8881` 為預設入口，`http.port=8880` 僅在 `protocol: http|both` 時提供。
-- `nginx.net.http.port=8880`、`https.port=8881`；`websocket: true` 的 app 產生 `/ws/` Upgrade 設定。
+- `protocol: https` 為預設對外協定（WebSocket 即 `wss`）；`nginx.port=8881` 為預設入口，`protocol` 僅能設定 `http` 或 `https`，同一時間只啟動一種協定與連接埠。
+- `nginx.port` 指定單一對外連接埠；舊版 `nginx.net.http.port`／`nginx.net.https.port` 仍相容，未設定 `nginx.port` 時會依 `protocol` 取用對應舊鍵。`websocket: true` 的 app 產生 `/ws/` Upgrade 設定。
 - `ratelimit` 產生 `limit_req_zone`；`no_reverse_proxy: true`（`wxlog`）不建立 upstream。
 - `xnginx` 同時負責啟動/監督 `WxMetaService`、`wxproxy`、`wax_opcua_agent`、`wxalarmagent`。
 
@@ -193,7 +193,7 @@ flowchart TB
 |------|------|------|
 | Metadata | `config.yaml` | 網路、DB、整合、授權 |
 | Runtime | `config.yaml` | 網路、資料源、告警、FCM |
-| xnginx | `xnginx*.yaml` | `nginx.net`、`apps`、`envs`、`datasource` |
+| xnginx | `xnginx*.yaml` | `nginx`、`apps`、`envs`、`datasource` |
 | 兩者 | 環境變數 | 覆寫敏感/環境值 |
 | 兩者 | 命令列旗標 | 臨時覆寫 |
 

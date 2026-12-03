@@ -420,7 +420,7 @@ flowchart LR
   - 歷史：`{opcuaUrlPrefix}db/GetDataLog/{projid}`、`/GetRawDataLog/{projid}`（`/uadb`）
   - 警報：`{opcuaUrlPrefix}am/api/alarm/*`（`/uaam`）
   - `opcuaUrlPrefix` 預設 `protocol//host/ua`（`protocol` 預設 `https:`，即 `https://<host>/ua`）；根路徑（無 xnginx）才用 Metadata `QueryBodyKey` 回傳的 `ip`/`port`/`dbport`/`alarmport`（來自 `config.yaml` `opcua.agent`／`opcua.alarm`）。
-- 相容舊版：僅當伺服器 `protocol: http|both` 時才使用 `http://<EVS>:8880/sc`。
+- 相容舊版：僅當伺服器 `protocol: http` 時才使用 `http://<EVS>:8880/sc`。
 
 ### 11.2 WebSocket
 

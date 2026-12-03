@@ -206,13 +206,13 @@ sequenceDiagram
 
 ## 7. 傳輸安全
 
-> **預設原則**：對外協定預設一律為 **HTTPS**，WebSocket 一律為 **WSS**。xnginx `protocol: https` 為預設值，對外連接埠 `8881`；`http`／`both`（`8880`）僅為相容舊版選項，正式環境不應啟用。
+> **預設原則**：對外協定預設一律為 **HTTPS**，WebSocket 一律為 **WSS**。xnginx `protocol: https` 為預設值，對外連接埠 `8881`；`protocol` 僅能設定 `http` 或 `https`，`http`（`8880`）僅為相容舊版選項，正式環境不應啟用。
 
 | 介面 | 現況 | 建議 |
 |------|------|------|
 | Client ↔ Metadata | 預設 HTTPS（xnginx 8881） | 維持強制 HTTPS |
 | Client ↔ Runtime | 預設 HTTPS／WSS（xnginx 8881） | 維持強制 WSS |
-| xnginx（地端） | 預設 TLS 8881；HTTP 8880 僅 `protocol: http 或 both` | 憑證管理、限流、WS Upgrade |
+| xnginx（地端） | 預設 TLS 8881；HTTP 8880 僅 `protocol: http` | 憑證管理、限流、WS Upgrade |
 | K8s Ingress（EdgeHub） | TLS | 憑證管理/自動續期 |
 | Runtime → 外部 | 全域 `InsecureSkipVerify` 已移除；個別 client 仍停用 | 逐步改為系統 CA/指定 CA（R-002-R） |
 | Metadata → 外部 | 部分 client 停用驗證 | 全面驗證（R-002-R） |

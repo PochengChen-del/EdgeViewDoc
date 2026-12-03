@@ -2,7 +2,7 @@
 
 本目錄依 `iec62443.csv`（IEC 62443-4-2 Requirements）逐項說明 EdgeView 的實作對照。
 
-> **通訊協定**：EdgeView 系統預設使用 HTTPS（xnginx `protocol: https`，TLS 入口 `8881`，後端僅綁 loopback）。HTTP `8880` 僅保留為相容性選項；使用者若自行改為 `protocol: http` 或 `both` 並以 HTTP 連線，其傳輸風險由使用者自行承擔，不納入本對照表的符合性判定。
+> **通訊協定**：EdgeView 系統預設使用 HTTPS（xnginx `protocol: https`，TLS 入口 `8881`，後端僅綁 loopback）。HTTP `8880` 僅保留為相容性選項；使用者若自行改為 `protocol: http` 並以 HTTP 連線，其傳輸風險由使用者自行承擔，不納入本對照表的符合性判定。
 
 | 文件 | 內容 |
 |------|------|
@@ -52,7 +52,7 @@
 - 稽核程式化存取（CR 6.01 RE(1)）
 - DoS 限流與安全設定管理（CR 7.01、7.06）
 
-> 使用者若自行將 `protocol` 改為 `http` 或 `both` 並以 HTTP 連線，傳輸風險由使用者自行承擔，不納入本對照表的符合性判定。憑證由 xnginx/Ingress 管理，後端僅綁 loopback。
+> 使用者若自行將 `protocol` 改為 `http` 並以 HTTP 連線，傳輸風險由使用者自行承擔，不納入本對照表的符合性判定。憑證由 xnginx/Ingress 管理，後端僅綁 loopback。
 
 ## 4. Web Server 不適用項目
 
