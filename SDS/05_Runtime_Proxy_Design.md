@@ -90,6 +90,7 @@ sequenceDiagram
 |------|------|------|------|
 | `datasource` | int | 1 | 1=WebAccess、2=EdgeHub、3=OPC UA、4=X |
 | `driftseconds` | int | 300 | 時間戳容許漂移 |
+| `enable_swagger` | bool | false | Swagger API 文件瀏覽（由 xnginx 全域開關下發） |
 | `sessiontimeout` | int | 604800 | Session 秒數 |
 | `proxy.net.http` | `host`/`port` | `127.0.0.1:28884` | 服務位址（loopback） |
 | `proxy.net.https` | `host`/`port` | `localhost:-1` | HTTPS（對外 HTTPS／WSS 由 xnginx `protocol: https` 提供） |
@@ -267,7 +268,7 @@ sequenceDiagram
 | GET | `/foo/serverTime` | 否 | 伺服器時間 |
 | POST | `/foo/queryAll` | 是 | 範例查詢 |
 | POST | `/foo/insertOne` | 是 | 範例寫入 |
-| GET | `/swagger/*any` | 否 | API 文件 |
+| GET | `/swagger/*any` | 否 | API 文件（僅 `enable_swagger=true` 時註冊） |
 
 ### 5.2 認證與時間戳
 
@@ -277,6 +278,7 @@ sequenceDiagram
   - 驗證失敗清 Cookie 並回 `-100`。
 - `verifyPacketTimestamp`：JSON 或表單 `packetTimestamp`，誤差 > `driftseconds` 回 `-102`。
 - `/record/queryrecord` 已停用（路由未註冊）；其他 `/record/*` 端點皆需 Session + CSRF。
+- `/swagger/*any` 僅在 `enable_swagger=true` 時註冊；關閉時 xnginx 對 `/wxproxy/swagger(/|$)` 回 404。
 
 ### 5.3 回應格式
 

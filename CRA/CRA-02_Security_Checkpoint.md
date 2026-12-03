@@ -196,6 +196,7 @@ flowchart LR
 | P0 | 安全測試報告（登入/權限/稽核/HTTPS/OPC UA） | CP-4 | `62443/Evidence.md §5` |
 | P0 | 密碼政策（複雜度/到期/歷史/鎖定） | CP-2/CP-3 | CR 1.05/1.07（雜湊 R-004 已修） |
 | Done | 硬編碼 DB 帳密（R-018/R-028 已修） | CP-3 | SDS-13 §8、§10 |
+| Done | Swagger 暴露面（R-038 已修） | CP-2 | SDS-13 §15 |
 | P0 | XSS/SQLi/路徑/IDOR 盤點 | CP-4 | RID-EV-005、011、017~021 |
 | P1 | SBOM 合併與 VEX | CP-5 | `62443/Evidence.md §3` |
 | P1 | 更新/程式簽章驗證 | CP-5 | CR 3.4/3.10 |

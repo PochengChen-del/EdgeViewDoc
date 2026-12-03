@@ -165,7 +165,7 @@ flowchart LR
 
 | 目錄 | 責任 |
 |------|------|
-| `Program.cs` | 啟動、Kestrel、DI、中介層、Swagger |
+| `Program.cs` | 啟動、Kestrel、DI、中介層、Swagger（受 `MyService:EnableSwagger` 控制） |
 | `Controllers/` | REST 端點 |
 | `Model/` | `Connection`、`Tag`、`ConstTag`（讀 `waxconfig`） |
 | `Services/` | OPC UA 連線池/快取、常數/計算/累計、系統測點、Alarm 客戶端、Session/內部認證 |
@@ -205,6 +205,7 @@ sequenceDiagram
 | `MyService:Cors:AllowPrivateNetwork` | `true` | 允許 localhost/loopback/RFC1918/ULA Origin，供 LAN 上的 Qt WebAssembly UI 使用 |
 | `MyService:isHistory` | `false` | `true` 只允許歷史端點 |
 | `MyService:isUpdate` | `false` | 寫回設定後結束 |
+| `MyService:EnableSwagger` | `false` | 是否提供 `/swagger`；由 xnginx `enable_swagger` 下發 |
 | `MyService:Kestrel:Protocol` | `https` | `http`/`https`；部署時 xnginx 以 `$protocol` 帶入（預設 `https`），appsettings 內建值為 `http` |
 | `MyService:Kestrel:Port` | `28886` | Runtime 或 History 實例的埠 |
 | `MyService:Kestrel:DbPort` | `28887` | 歷史埠參考值；實際仍由該進程的 `Port` 綁定（部署時以另一個 `appsettings` 設 `Port=28887`、`isHistory=true`） |
@@ -218,6 +219,7 @@ sequenceDiagram
 - 部署時由 xnginx 的 `protocol: https` 帶入 `Kestrel:Protocol=https`，對外即 HTTPS；僅在憑證缺失時才回退 HTTP（應視為異常）。
 - HTTPS 若 PFX 不存在，會嘗試使用 Proxy 的 `_cert` PEM；再失敗則回 HTTP。
 - `isUpdate=true` 時只把命令列參數寫回 `appsettings.json` 後結束。
+- `MyService:EnableSwagger` 由 xnginx 的 top-level `enable_swagger` 寫入；`false` 時不啟用 `UseSwagger()`/`UseSwaggerUI()`，且 nginx 對 `/ua`、`/uadb` 的 `/swagger(/|$)` 回 404。
 
 ### 4.4 認證與中介層
 
@@ -255,7 +257,7 @@ flowchart LR
 | POST | `/GetRawDataLog/{projid}` | History | 是 | 原始歷史 |
 | POST | `/Certificate/create` | Runtime | 是 | 產生 PFX |
 | POST | `/Certificate/trust/invalidate` | Runtime | 是 | Metadata 通知失效信任政策快取並重連受影響連線 |
-| GET | `/swagger/*` | 兩者 | 否 | API 文件 |
+| GET | `/swagger/*` | 兩者 | 否 | API 文件（僅 `MyService:EnableSwagger=true` 時提供） |
 
 ### 4.6 即時讀取流程
 

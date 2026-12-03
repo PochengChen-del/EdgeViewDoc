@@ -81,7 +81,7 @@
 | NFR-MNT-001 | 分層架構 | Must | 後端維持 controller/service/model/repository 分層。 |
 | NFR-MNT-002 | 日誌 | Must | 使用 klog；可設定檔案輸出與輪替（預設 15 MB）。 |
 | NFR-MNT-003 | 組態 | Must | 以 `config.yaml` 為主，支援環境變數/命令列覆寫。 |
-| NFR-MNT-004 | API 文件 | Should | 以 Swagger/OpenAPI 產生並維護。 |
+| NFR-MNT-004 | API 文件 | Should | 以 Swagger/OpenAPI 產生並維護；瀏覽可由 xnginx `enable_swagger` 全域關閉（預設關閉）。 |
 | NFR-MNT-005 | 文件 | Should | QML 型別與 API 遵循 QDoc；SRS/SDS 保持更新。 |
 | NFR-MNT-006 | 測試 | Should | 關鍵流程具備單元/整合測試；API 契約測試。 |
 | NFR-MNT-007 | 版本 | Must | 畫面/JS/範本/資料模型具版本欄位，支援還原。 |

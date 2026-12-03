@@ -195,7 +195,7 @@
 
 | ID | 名稱 | 優先級 | 描述 | 驗收條件 |
 |----|------|--------|------|----------|
-| FR-RT-001 | 服務啟動 | Must | 載入設定、建立 DB/ Session Store、啟動 WebSocket Hub、註冊路由與輪詢服務。 | 服務可啟動；`/swagger` 可用；`/so` 可連線。 |
+| FR-RT-001 | 服務啟動 | Must | 載入設定、建立 DB/ Session Store、啟動 WebSocket Hub、註冊路由與輪詢服務。 | 服務可啟動；`enable_swagger=true` 時 `/swagger` 可用；`/so` 可連線。 |
 | FR-RT-002 | Record 查詢 | Must | 依 record id/version 回傳快取或重新載入的查詢結果。 | 版本未變回快取；變更後更新。 |
 | FR-RT-003 | Record 預覽 | Must | 產生 SQL/InfluxQL 預覽並可執行預覽查詢（含 HTTP）。 | 預覽語法正確；結果可顯示。 |
 | FR-RT-004 | Schema 查詢 | Should | 查詢資料表/measurement 與欄位。 | 回傳正確 schema。 |

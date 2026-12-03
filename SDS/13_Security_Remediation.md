@@ -21,6 +21,7 @@
 | R-036 | Session Cookie 未 HttpOnly | Fixed | `graphicSession`/`settingSession` 由四個服務的 `pgstore.Save()` 統一設 `HttpOnly` + `SameSite=Lax`，HTTPS 加 `Secure` |
 | R-037 | Session 上游密碼明文儲存 | Fixed | 僅 WebAccess/X 保存；`password` 以 AES-256-GCM 加密，金鑰 HKDF 自 `SESSION_SECRET`／`aes_secret`；OPC UA、xnginx 不保存 |
 | R-027 | OPC UA 憑證自動接受 | Fixed | 預設不自動接受；每專案信任清單＋TrustAll／SHA1 設定；未信任憑證清單；信任變更即時失效 |
+| R-038 | Swagger API 文件暴露 | Fixed | xnginx `enable_swagger`（預設 `false`）全域下發；關閉時服務不註冊 Swagger，nginx 對 `/<prefix>/swagger(/|$)` 回 404 |
 
 ## 2. R-001 Session secret
 
@@ -374,6 +375,7 @@ sessionKey = HKDF-SHA256(
 | `aes_secret` | 由 KeyMigrator 建立；K8s 若未執行 KeyMigrator，必須提供 `SESSION_SECRET` |
 | KeyMigrator | on-prem 由 xnginx 在啟動服務前執行 |
 | RecordData TTL | 預設 1800 秒；被動看板需在期限內重送 `register` 當 refresh，或設 `recorddata_idle_timeout_seconds: 0` 停用 |
+| `enable_swagger` | 正式環境保持 `false`；僅受控開發/診斷環境短暫開啟，完成後恢復關閉並重啟 xnginx |
 
 K8s 環境若未注入 `SESSION_SECRET` 且資料庫沒有 `aes_secret`，服務會依設計啟動失敗，這是 R-001 的 fail-closed 行為。
 
@@ -403,8 +405,17 @@ K8s 環境若未注入 `SESSION_SECRET` 且資料庫沒有 `aes_secret`，服務
 22. host 設為 Trust 可連線、設為 Deny 後即使 TrustAll 開啟仍被拒。
 23. `rejectsha1signedcertificates=true` 時 SHA1 簽章憑證被拒。
 24. 變更 TrustAll／信任清單後，Data Agent 快取失效且受影響連線重連。
+25. `enable_swagger=false` 時 `/sc`、`/wxproxy`、`/ua`、`/uadb` 的 `/swagger` 回 404；`true` 時可瀏覽且 nginx 不產生封鎖規則。
 
-## 15. 後續追蹤
+## 15. R-038 Swagger 文件暴露面
+
+- 設計：xnginx top-level `enable_swagger`（預設 `false`）為唯一開關，啟動/更新時下發 Go 服務 `config.yaml` 的 `enable_swagger` 與 OPC UA Agent `appsettings.json` 的 `MyService:EnableSwagger`。
+- 服務端：Metadata、Runtime Proxy、OPC UA Data/History Agent 僅在開啟時註冊 `/swagger`；Alarm Agent 目前無 Swagger。
+- nginx：關閉時產生 `location ~ ^/(sc|wxproxy|ua|uadb|uaam)/swagger(/|$)` 並回 404，作為第二層防護。
+- 部署：正式環境維持 `false`；如需診斷，於 `xnginx.yaml` 設 `true` 並重啟 xnginx，完成後恢復 `false`。
+- 驗收：關閉時各 Swagger URL 回 404；開啟時回 200；設定值確實寫入各服務設定檔。
+
+## 16. 後續追蹤
 
 | 編號 | 項目 | 說明 |
 |------|------|------|

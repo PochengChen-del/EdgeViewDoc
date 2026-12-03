@@ -62,7 +62,7 @@ sequenceDiagram
 | 資料庫 | 連線 `waxconfig`（預設 schema `public`，私有雲 `wx`） |
 | Session | `sessions.SessionsMany(["graphicSession","settingSession"])` |
 | CORS | `usecors=true` 時允許 localhost/私有 IP，支援 WASM |
-| 靜態/文件 | Swagger（`docs/`）、favicon、預設資源、前端檔案 |
+| 靜態/文件 | Swagger（`docs/`，僅 `enable_swagger=true` 時註冊）、favicon、預設資源、前端檔案 |
 | 初始化 | `InitAfterSQLIsReady`：同步 WA 管理員、複製使用者、初始化授權 |
 | 關閉 | 監聽 SIGINT/SIGTERM，`cancelFuncs` + `quit` channel |
 
@@ -87,6 +87,7 @@ sequenceDiagram
 | `cert` | `crt`、`key` | TLS 憑證路徑 |
 | `datasource` | int | 資料源模式（4=WebAccess） |
 | `driftseconds` | int | 時間戳容許漂移（300 秒） |
+| `enable_swagger` | bool | Swagger API 文件瀏覽（預設 `false`，由 xnginx 全域開關下發） |
 | `edge365` | `iapp`、`license`、`meta` | Edge365 整合與授權 |
 | `firebase_token_valid_days` | int | FCM token 有效天數 |
 | `ingresspathname` | string | Ingress 前綴（`/sc`） |
@@ -109,6 +110,8 @@ sequenceDiagram
 | `opcuaAgent` | `enabled`、`baseUrl`、`dbUrl`、`alarmUrl`、`pollIntervalMs` | 共用 OPC UA Agent 端點；`dbUrl`/`alarmUrl` 會覆寫 `opcua.agent.dbport`／`opcua.alarm.port` |
 
 > 對外協定預設為 **HTTPS／WSS**：Client 一律經 xnginx（`protocol: https`，`8881`）存取，Metadata 僅在 loopback 以 HTTP 提供上游；`http://:8880` 僅相容舊版。
+>
+> `enable_swagger` 由 xnginx 的 top-level 設定統一寫入；`false` 時不註冊 `/swagger/*any`，且 xnginx 對 `/sc/swagger(/|$)` 回 404。
 
 ### 3.1 設定優先順序
 

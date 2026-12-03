@@ -166,6 +166,13 @@ EdgeView 為三層式 HMI/SCADA 平台：
 - Web API/WebSocket 應全程 HTTPS/WSS。
 - 明文或無認證的第三方協定**不在產品保護範圍**，請以網路補償控制處理。
 
+### 8.4 偵錯與 API 文件
+
+- Swagger API 文件由 xnginx top-level `enable_swagger` 統一控制，**預設 `false`**。
+- 關閉時各服務不註冊 `/swagger`，且 xnginx 對 `/<prefix>/swagger(/|$)` 回 404。
+- 僅在受控的開發/診斷環境短暫開啟；完成後恢復 `false` 並重啟 xnginx。
+- OPC UA Alarm Agent 目前未提供 Swagger。
+
 ## 9. TLS 與憑證管理
 
 ### 9.1 伺服器憑證

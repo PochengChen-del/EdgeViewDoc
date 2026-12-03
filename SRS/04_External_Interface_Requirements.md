@@ -149,6 +149,7 @@
 - 介面：HTTP `8880`／HTTPS `8881`。
 - 路由：`/sc`→Metadata、`/wxproxy`、`/ws`→Runtime、`/ua`→Data Agent、`/uadb`→History、`/uaam`→Alarm、`/system`→system。
 - 設定：`xnginx.yaml`（主）、`xnginx.webaccess.yaml`、`xnginx.opcua.yaml`、`xnginx.x.yaml`。
+- Swagger：top-level `enable_swagger`（預設 `false`）統一控制；關閉時 `/<prefix>/swagger(/|$)` 回 404。
 - EdgeHub 例外：使用 K8s Ingress，不使用地端 xnginx。
 
 ---

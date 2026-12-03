@@ -517,6 +517,17 @@
 | 驗證 | `service/session_credential_test.go`；`go build` / `go vet`；舊明碼 session 可讀取，重新登入後寫入 `enc:v1:` 密文 |
 | 狀態 | Fixed |
 
+### R-038 Swagger API 文件暴露面
+
+| 項目 | 內容 |
+|------|------|
+| 嚴重度 | Low |
+| 證據 | Metadata、Runtime Proxy、OPC UA Data Agent 原固定註冊 `/swagger`，無全域關閉機制；Swagger 未經認證即可瀏覽 |
+| 影響 | 未授權者可取得 API 介面、參數與錯誤碼，增加攻擊面與資訊揭露 |
+| 緩解 | 已完成：xnginx top-level `enable_swagger`（預設 `false`）統一下發；關閉時服務不註冊 Swagger，nginx 另對 `/<prefix>/swagger(/|$)` 回 404 |
+| 驗證 | `enable_swagger=false` 時 `/sc`、`/wxproxy`、`/ua`、`/uadb` 的 `/swagger` 回 404；`true` 時回 200；正式環境維持 `false` |
+| 狀態 | Fixed |
+
 ## 3. 技術債
 
 | 編號 | 項目 | 影響 | 建議 |

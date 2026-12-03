@@ -238,7 +238,7 @@ flowchart LR
 | `/api/settings/detail` | 公開讀取 | 確認是否需授權 |
 | Scene3D raw 檔 | 公開下載 | 加授權/簽章 |
 | `/api/oem`、`/api/langfont/settings` | 公開 | 確認資訊暴露範圍 |
-| OPC UA Data Agent `/swagger` | 公開 | 正式環境限制或關閉 |
+| OPC UA Data Agent `/swagger` | 已收斂 | xnginx `enable_swagger` 全域控制（預設關閉）；關閉時服務不註冊且 nginx 回 404 |
 | OPC UA `GetTagValue`/`GetDataLog` | 直連端點 | 補速率限制與審計 |
 | Data Agent `packetTimestamp` | 已強制（R-025 Fixed） | 非 GET 毫秒時間戳；內部呼叫已補值；殘餘窗口內重放需 nonce/HMAC |
 

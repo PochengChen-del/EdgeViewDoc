@@ -119,6 +119,7 @@ flowchart TB
 - `protocol: https` 為預設對外協定（WebSocket 即 `wss`）；`nginx.port=8881` 為預設入口，`protocol` 僅能設定 `http` 或 `https`，同一時間只啟動一種協定與連接埠。
 - `nginx.port` 指定單一對外連接埠；舊版 `nginx.net.http.port`／`nginx.net.https.port` 仍相容，未設定 `nginx.port` 時會依 `protocol` 取用對應舊鍵。`websocket: true` 的 app 產生 `/ws/` Upgrade 設定。
 - `ratelimit` 產生 `limit_req_zone`；`no_reverse_proxy: true`（`wxlog`）不建立 upstream。
+- 全域 `enable_swagger`（預設 `false`）控制各服務 Swagger 文件瀏覽；關閉時 xnginx 對 `/sc`、`/wxproxy`、`/ua`、`/uadb`、`/uaam` 的 `/swagger` 路徑回 404，並透過設定下發讓服務不註冊路由。
 - `xnginx` 同時負責啟動/監督 `WxMetaService`、`wxproxy`、`wax_opcua_agent`、`wxalarmagent`。
 
 ## 3. 容器映像
@@ -235,6 +236,20 @@ flowchart TB
 - 輪替：先同時部署 `SESSION_SECRET` + `SESSION_SECRET_PREVIOUS`，待舊 session 過期後移除 previous。
 - K8s 未執行 KeyMigrator 時，`aes_secret` 可能不存在，必須提供 `SESSION_SECRET`。
 
+### 5.5 Swagger 文件開關
+
+xnginx 提供全域開關，統一控制地端各服務的 Swagger API 文件瀏覽：
+
+| 設定 | 位置 | 預設 | 說明 |
+|------|------|------|------|
+| `enable_swagger` | `xnginx*.yaml` top-level | `false` | `true` 開啟、`false` 關閉所有服務 Swagger |
+
+- xnginx 啟動/更新時會將設定下發：Go 服務寫入 `config.yaml` 的 `enable_swagger`，OPC UA Data Agent 寫入 `appsettings.json` 的 `MyService:EnableSwagger`。
+- 關閉時：Metadata、Runtime Proxy、OPC UA Data/History Agent 不註冊 `/swagger` 路由；nginx 另對 `/sc`、`/wxproxy`、`/ua`、`/uadb`、`/uaam` 的 `/swagger(/|$)` 回 404 作為第二層防護。
+- 開啟時可瀏覽：`https://<host>:8881/sc/swagger/index.html`、`/wxproxy/swagger/index.html`、`/ua/swagger/index.html`、`/uadb/swagger/index.html`。
+- OPC UA Alarm Agent 目前未提供 Swagger；`/uaam/swagger` 不會有文件。
+- 正式環境建議維持 `false`；僅在受控的開發/診斷環境短暫開啟，完成後恢復關閉並重啟 xnginx。
+
 ## 6. 連接埠與網路
 
 | 服務 | Port | 方向 |
@@ -288,7 +303,7 @@ flowchart TB
 | `POST /ping/:id` | Metadata 存活 |
 | `GET /foo/serverTime` | Runtime 存活 |
 | `POST /api/about` | 版本/能力 |
-| `GET /swagger` | Data Agent 存活 |
+| `GET /swagger` | Data Agent 存活（僅 `enable_swagger=true` 時） |
 | `POST /ping/:id` | Alarm Agent 存活 |
 
 ## 8. 備份與還原

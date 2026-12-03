@@ -14,7 +14,9 @@
 | OPC UA Data Agent | Data Agent | `/ua`、`/uadb` | HTTP（loopback）；對外 HTTPS | 即時/歷史 Tag |
 | OPC UA Alarm Agent | Alarm Agent | `/uaam` | HTTP（loopback）；對外 HTTPS | 警報清單/歷史/Ack |
 | K8s Ingress（EdgeHub） | Edge365 | `wxproxy<suffix>` | HTTPS | `/apihub`、`/dbmaster`、`/alarm` |
-| Swagger | 各服務 | `/swagger/*any` | 對外 HTTPS | API 文件 |
+| Swagger | 各服務 | `/<prefix>/swagger/*any` | 對外 HTTPS（`enable_swagger=true`） | API 文件；預設關閉 |
+
+> Swagger 由 xnginx top-level `enable_swagger` 統一控制，預設 `false`：關閉時服務不註冊 `/swagger`，且 nginx 對 `/<prefix>/swagger(/|$)` 回 404。實際入口為 `/sc/swagger/index.html`、`/wxproxy/swagger/index.html`、`/ua/swagger/index.html`、`/uadb/swagger/index.html`；OPC UA Alarm Agent 目前無 Swagger。
 
 ## 2. REST 慣例
 
@@ -491,7 +493,7 @@ sequenceDiagram
 | GET | `/foo/serverTime` | 否 | 伺服器時間 |
 | POST | `/foo/queryAll` | 是 | 範例查詢 |
 | POST | `/foo/insertOne` | 是 | 範例寫入 |
-| GET | `/swagger/*any` | 否 | Swagger UI |
+| GET | `/swagger/*any` | 否 | Swagger UI（僅 `enable_swagger=true` 時註冊） |
 
 ### 4.1 範例：`/record/preview`
 
@@ -543,7 +545,7 @@ sequenceDiagram
 | POST | `/GetDataLog/{projid}` | History | 聚合歷史 |
 | POST | `/GetRawDataLog/{projid}` | History | 原始歷史 |
 | POST | `/Certificate/create` | Runtime | 產生 PFX |
-| GET | `/swagger/*` | 兩者 | Swagger UI |
+| GET | `/swagger/*` | 兩者 | Swagger UI（僅 `MyService:EnableSwagger=true` 時提供） |
 
 ### 4.2.1 即時值
 

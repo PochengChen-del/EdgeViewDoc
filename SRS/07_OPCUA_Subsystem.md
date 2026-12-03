@@ -98,7 +98,7 @@ UI 權限沿用 Metadata Service 的 `role`、`permissions`、`account` Cookie�
 
 | ID | 名稱 | 優先級 | 描述 | 驗收條件 |
 |----|------|--------|------|----------|
-| FR-OPC-013 | 啟動與角色 | Must | 讀取 `appsettings.json`，依 `isHistory` 啟動 Runtime 或 History 角色，監聽 `Kestrel:Port`。 | 兩角色可同時啟動；`/swagger` 可用。 |
+| FR-OPC-013 | 啟動與角色 | Must | 讀取 `appsettings.json`，依 `isHistory` 啟動 Runtime 或 History 角色，監聽 `Kestrel:Port`。 | 兩角色可同時啟動；`MyService:EnableSwagger=true` 時 `/swagger` 可用。 |
 | FR-OPC-014 | 認證 | Must | 接受 Metadata Session Cookie + `csrfToken`，或 loopback 內部 Bearer Token。 | 未認證回 401；Bearer 非 loopback 被拒。 |
 | FR-OPC-015 | 即時 Tag 值 | Must | `GetTagValue`/`GetTagValueText` 批次讀取，支援陣列、`.value/.type/.spanhi/.spanlo/.descrp/.dspfmt/.seca/.secl` 與 Alarm 欄位轉發。 | 值與 Quality 正確；未知 Tag 回 `*`/Bad。 |
 | FR-OPC-016 | Tag 明細 | Must | 回傳 NodeId、BrowseName、DataType、Value、Access、Historizing、Writable 等。 | 明細與 OPC UA Server 一致。 |
@@ -110,7 +110,7 @@ UI 權限沿用 Metadata Service 的 `role`、`permissions`、`account` Cookie�
 | FR-OPC-022 | 常數/計算/累計/系統測點 | Should | Const 值、Calc 公式、Acc 累計、System 時間/狀態/資源測點。 | 計算結果正確；系統值可更新。 |
 | FR-OPC-023 | 警報欄位 | Must | 將 `tag.ALMST` 等後綴轉發 Alarm Agent。 | 回傳 Alarm 欄位值與 Quality。 |
 | FR-OPC-024 | 角色限制 | Must | Runtime 端點在 History 角色回 400；History 端點在 Runtime 角色回 400。 | 角色錯用被拒。 |
-| FR-OPC-025 | 健康與日誌 | Should | 提供 Swagger、結構化日誌、例外統一格式。 | 例外回 `errors`；日誌可追蹤。 |
+| FR-OPC-025 | 健康與日誌 | Should | 提供 Swagger（受 `EnableSwagger` 控制）、結構化日誌、例外統一格式。 | 例外回 `errors`；日誌可追蹤。 |
 | FR-OPC-026 | 效能 | Must | 批次讀取、快取、連線重用；大量 Tag 不阻塞。 | 1000 Tags 回應時間符合 NFR-OPC-001。 |
 | FR-OPC-027 | 憑證信任與傳輸安全 | Should | 支援 HTTPS/PFX；OPC UA 安全模式/政策可設定；伺服器憑證須在專案信任清單（或 TrustAll），SHA1 預設拒絕。 | 啟用後可連線；未信任憑證被拒並可於設定 UI 信任/拒絕；憑證錯誤可診斷。 |
 
@@ -217,7 +217,7 @@ POST /uadb/GetDataLog/12
 | NFR-OPC-015 | 資源 | Runtime 256–512 MB；History 依快取調整。 | 監控 |
 | NFR-OPC-016 | 備份 | 設定 DB 與警報 DB 可備份/還原。 | 還原演練 |
 | NFR-OPC-017 | 可維護 | 分層、可測試、設定外部化。 | Code Review |
-| NFR-OPC-018 | 可測試 | 提供模擬值與 Swagger。 | 測試 |
+| NFR-OPC-018 | 可測試 | 提供模擬值與 Swagger（受 `EnableSwagger` 控制，預設關閉）。 | 測試 |
 | NFR-OPC-019 | 易用 | UI 表單驗證、錯誤提示、載入狀態。 | UAT |
 | NFR-OPC-020 | 文件 | API、設定、部署、限制需文件化。 | 文件審查 |
 
